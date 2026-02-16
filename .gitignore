@@ -1,4 +1,7 @@
 .vscode/
 test/
 core
+node_modules/
+package-lock.json
+package.json
 serverList.txt
