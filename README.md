@@ -1,18 +1,12 @@
 # IsMyServerOnline
 ![C++](https://img.shields.io/badge/GCC-13.3.0-007396?style=for-the-badge&logo=cplusplus&logoColor=white)
 ![Nvidia](https://img.shields.io/badge/use_only-Linux-orange?style=for-the-badge&logo=linux&logoColor=white)
-> ## 개인 서버가 많은 ~~서버쟁이~~들을 위한 각 서버의 ONLINE/OFFLINE을 확인할 수 있는 툴 
-개인 서버가 많아서 상태 확인하려고 일일이 ping 치면서 확인하는 수고를 덜기 위해 미리 등록된 서버의 ONLINE / OFFLINE을 확인할 수 있는 툴 입니다. `ping`명령어로 확인한 응답으로 ONLINE/OFFLINE을 판별합니다.
-> [!TIP]
-> 기본적으로 `ping` 명령어로 확인하기 때문에 사용하는 OS에 따라서 작동이 안될 수 있습니다. 
-> 이 부분은 OS를 감지해서 작동할 수 있도록 수정할 예정입니다.
->
-> (윈도우는 옵션을 안붙이면 기본적으로 32개 패킷을 전송. 
-> 하지만 리눅스는 계속 전송, 때문에 -c [횟수]로 지정한 횟수만큼 핑을 전송하게 옵션을 붙여야함)
-
+![GitHub release](https://img.shields.io/github/release/Danielkim5216/ismyserveronline-status?style=for-the-badge&color=00bfff)
+> ## 각 서버의 ONLINE/OFFLINE을 확인할 수 있는 툴 
+미리 등록된 서버의 ONLINE / OFFLINE을 확인할 수 있는 툴 입니다.
 > [!WARNING] 
-> IP 주소에 ICMP 메시지를 보내 해당 호스트가 네트워크상에 응답하는지 확인하는 `ping` 명령어로 확인하기 때문에 웹사이트의 작동여부는 확인할 수 없습니다. (예를들어 시놀로지 DDNS) 때문에 이 문제는 curl로 해결할 예정입니다.
-
+>  `netcat`으로 확인하기 때문에 사용하는 OS에 따라서 작동이 안될 수 있습니다. 
+> 이 부분은 OS를 감지해서 작동할 수 있도록 수정할 예정입니다.
 
 ## How to use
 먼저 `serverList.txt`파일을 만들고 PATH에 등록해줘야합니다. 여기서 `logo.txt`파일도 올바른 경로인지 다시한번 확인해주세요
@@ -24,11 +18,13 @@
   "/ismyserveronline/serverList.txt"                                                 
 ```
 경로를 확인했으면 `serverList.txt`파일에 자신의 서버 이름(별침)과 주소를 넣어줍니다.
+추가로 포트도 넣어줄 수 있습니다.
 아래는 `serverList.txt`파일 예시입니다.
 ```
 google www.google.com
 github www.github.com
 localhost 192.168.0.25
+Synology mynas.synology.com 443
 ```
 `core.cpp`파일을 컴파일한 후 `./core`로 실행시키면 `serverList.txt`에서 불러온 서버들의 상태를 보여줍니다. 
 ```
@@ -66,4 +62,8 @@ localhost | 192.168.0.25 [OFFLINE]
 
 [3]개의 서버중 온라인[2] 오프라인[1]
 ```
+## Fix
+ping에서 netcat으로 바꿈.
 
+nc -zv 명령어의 출력이 stderr로 나가는데, popen()으로 stdout만 읽고 있었음. nc -zv의 모든 출력(성공/실패 메시지)은 stderr로 출력되어 정상적으로 읽기 불가능.
+stderr를 stdout으로 리다이렉트하는걸로 해결 완료.
