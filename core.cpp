@@ -41,37 +41,37 @@ void printLogo() {
   fclose(rfp);
 }
 
-bool ismyserverOnline(string serverAddr) {
+bool ismyserverOnline(string serverAddr, string serverPort) {
   // is Server is Online?
   FILE *cmdInput;
   char buf[128] = {
       0,
   };
-  char pingcommandChar[128];
+  char pingcommandChar[256]; // buf 128 to 256
   bool isserverOnline = false;
-  string pingCommand = "ping -c 2 "; // i.g.,  ping 127.100.23.2
-  pingCommand += serverAddr;
-  strcpy(pingcommandChar, pingCommand.c_str());
-  cmdInput = popen(pingcommandChar, "r");
+  // string pingCommand = "ping -c 2 "; // use ping command (port check X) e.g.
+  // ping 127.100.23.2
+  string netcatCommand = "nc -zv "; // use NetCat command (port check V) e.g. nc
+                                    // -vz 127.100.23.2 80
 
-  // 이렇게 하면 Destination 못잡아서 true만 나옴
-  // if (cmdInput != NULL) {
-  //   int buflineCnt = 0;
-  //   while (fgets(buf, 128, cmdInput) != NULL) {
-  //     buflineCnt++;
-  //   }
-  //   if (buflineCnt > 0) {
-  //     isserverOnline = true;
-  //   } else {
-  //     isserverOnline = false;
-  //   }
-  // }
+  // pingCommand += serverAddr;
+  // strcpy(pingcommandChar, pingCommand.c_str());
+  netcatCommand += serverAddr;
+  netcatCommand += " ";
+  netcatCommand += serverPort;
+  netcatCommand += " 2>&1";
+  // cout << "\n" << "netcatCommand" << netcatCommand << "\n";
+  strcpy(pingcommandChar, netcatCommand.c_str());
+  cmdInput = popen(pingcommandChar, "r");
+  // cout << "\n" << "buf: " << buf;
+
   if (cmdInput != NULL) {
-    bool success = true;
+    bool success = false;
     while (fgets(buf, sizeof(buf), cmdInput) != NULL) {
-      if (strstr(buf, "Destination") != NULL ||
-          strstr(buf, "Request") != NULL) {
-        success = false;
+      // if (strstr(buf, "Destination") != NULL ||
+      //     strstr(buf, "Request") != NULL) {
+      if (strstr(buf, "succeeded!") != NULL) {
+        success = true;
         break;
       }
     }
@@ -89,14 +89,17 @@ void readserverList() {
   // sereverList.txt Open
   int serverTotal = 0, serverDown = 0,
       serverUp = 0; // 등록된 서버 , 온라인 , 오프라인 확인
-  string serverAddr_str, serverName, line;
+  string serverAddr_str, serverName, line, serverPort;
   ifstream serverlistFile(SL_PATH);
   if (serverlistFile.is_open()) {
     while (getline(serverlistFile, line)) {
       // cout << serverAddr_str << endl;
       istringstream stream(line);
-      stream >> serverName >> serverAddr_str;
-      bool serverStatus = ismyserverOnline(serverAddr_str);
+      stream >> serverName >> serverAddr_str >> serverPort;
+      if (serverPort.empty()) {
+        serverPort = "80"; // if serverPort is NULL, default port 80
+      }
+      bool serverStatus = ismyserverOnline(serverAddr_str, serverPort);
       // cout << "\n";
       serverTotal++;
       if (serverStatus == true) {
